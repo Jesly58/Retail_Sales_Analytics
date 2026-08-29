@@ -1,137 +1,273 @@
-<?xml version="1.0" encoding="UTF-8"?><sqlb_project><db path="retail_analytics.db" readonly="0" foreign_keys="0" case_sensitive_like="0" temp_store="0" wal_autocheckpoint="1000" synchronous="2"/><attached/><window><main_tabs open="structure browser pragmas query" current="3"/></window><tab_structure><column_width id="0" width="300"/><column_width id="1" width="0"/><column_width id="2" width="100"/><column_width id="3" width="2565"/><column_width id="4" width="0"/><expanded_item id="0" parent="1"/><expanded_item id="1" parent="1"/><expanded_item id="2" parent="1"/><expanded_item id="3" parent="1"/></tab_structure><tab_browse><table title="Orders" custom_title="0" dock_id="1" table="4,6:mainOrders"/><dock_state state="000000ff00000000fd00000001000000020000000000000000fc0100000001fb000000160064006f0063006b00420072006f00770073006500310100000000ffffffff0000011800ffffff000000000000000000000004000000040000000800000008fc00000000"/><default_encoding codec=""/><browse_table_settings/></tab_browse><tab_sql><sql name="retail_analytics">-- Query 1: Overall KPIs
-SELECT
-    SUM(Sales) AS Total_Sales,
-    SUM(Profit) AS Total_Profit,
-    SUM(Quantity) AS Total_Quantity,
-    COUNT(DISTINCT &quot;Order ID&quot;) AS Total_Orders
-FROM Orders;
-
-
--- Query 2: Sales &amp; Profit by Year
-SELECT
-    SUBSTR(&quot;Order Date&quot;, 7, 4) AS Year,
-    SUM(Sales) AS Total_Sales,
-    SUM(Profit) AS Total_Profit
-FROM Orders
-GROUP BY Year
-ORDER BY Year;
-
--- Query 3: Category Performance
-SELECT
-    Category,
-    SUM(Sales) AS Total_Sales,
-    SUM(Profit) AS Total_Profit,
-    SUM(Quantity) AS Total_Quantity
-FROM Orders
-GROUP BY Category
-ORDER BY Total_Sales DESC;
-
--- Query 4: Sub-Category Performance
-SELECT
-    &quot;Sub-Category&quot;,
-    SUM(Sales) AS Total_Sales,
-    SUM(Profit) AS Total_Profit,
-    SUM(Quantity) AS Total_Quantity
-FROM Orders
-GROUP BY &quot;Sub-Category&quot;
-ORDER BY Total_Profit DESC;
-
--- Query 5: Top 10 Products
-SELECT
-    &quot;Product Name&quot;,
-    SUM(Sales) AS Total_Sales,
-    SUM(Profit) AS Total_Profit
-FROM Orders
-GROUP BY &quot;Product Name&quot;
-ORDER BY Total_Profit DESC
-LIMIT 10;
-
--- Query 6: Loss-Making Products
-SELECT
-    &quot;Product Name&quot;,
-    SUM(Sales) AS Total_Sales,
-    SUM(Profit) AS Total_Profit
-FROM Orders
-GROUP BY &quot;Product Name&quot;
-HAVING SUM(Profit) &lt; 0
-ORDER BY Total_Profit ASC;
-
--- Query 7: Regional Performance
-SELECT
-    o.Region,
-    p.&quot;Regional Manager&quot;,
-    SUM(o.Sales) AS Total_Sales,
-    SUM(o.Profit) AS Total_Profit,
-    COUNT(DISTINCT o.&quot;Order ID&quot;) AS Total_Orders
-FROM Orders o
-JOIN People p
-    ON o.Region = p.Region
-GROUP BY o.Region, p.&quot;Regional Manager&quot;
-ORDER BY Total_Profit DESC;
-
--- Query 8: Customer Segment Performance
-SELECT
-    Segment,
-    SUM(Sales) AS Total_Sales,
-    SUM(Profit) AS Total_Profit,
-    COUNT(DISTINCT &quot;Customer ID&quot;) AS Total_Customers,
-    COUNT(DISTINCT &quot;Order ID&quot;) AS Total_Orders
-FROM Orders
-GROUP BY Segment
-ORDER BY Total_Profit DESC;
-
--- Query 9: Discount Impact
-SELECT
-    CASE
-        WHEN Discount = 0 THEN 'No Discount'
-        WHEN Discount &lt;= 0.20 THEN 'Low Discount'
-        WHEN Discount &lt;= 0.40 THEN 'Medium Discount'
-        ELSE 'High Discount'
-    END AS Discount_Level,
-    SUM(Sales) AS Total_Sales,
-    SUM(Profit) AS Total_Profit,
-    AVG(Discount) AS Average_Discount
-FROM Orders
-GROUP BY Discount_Level
-ORDER BY Average_Discount;
-
--- Query 10: Return Rate
-WITH Order_Status AS (
-    SELECT
-        o.&quot;Order ID&quot;,
-        CASE
-            WHEN r.&quot;Order ID&quot; IS NOT NULL THEN 'Returned'
-            ELSE 'Not Returned'
-        END AS Status
-    FROM (
-        SELECT DISTINCT &quot;Order ID&quot;
-        FROM Orders
-    ) o
-    LEFT JOIN Returns r
-        ON o.&quot;Order ID&quot; = r.&quot;Order ID&quot;
-)
-SELECT
-    Status,
-    COUNT(*) AS Order_Count,
-    ROUND(
-        COUNT(*) * 100.0 /
-        (SELECT COUNT(*) FROM Order_Status),
-        2
-    ) AS Percentage
-FROM Order_Status
-GROUP BY Status;
-
--- Query 11: Regional Profit Ranking
-WITH Regional_Profit AS (
-    SELECT
-        Region,
-        SUM(Profit) AS Total_Profit
-    FROM Orders
-    GROUP BY Region
-)
-SELECT
-    Region,
-    Total_Profit,
-    RANK() OVER (ORDER BY Total_Profit DESC) AS Profit_Rank
-FROM Regional_Profit
+-- Query 1: Overall KPIs
+
+SELECT
+
+    SUM(Sales) AS Total_Sales,
+
+    SUM(Profit) AS Total_Profit,
+
+    SUM(Quantity) AS Total_Quantity,
+
+    COUNT(DISTINCT &quot;Order ID&quot;) AS Total_Orders
+
+FROM Orders;
+
+
+
+
+
+-- Query 2: Sales &amp; Profit by Year
+
+SELECT
+
+    SUBSTR(&quot;Order Date&quot;, 7, 4) AS Year,
+
+    SUM(Sales) AS Total_Sales,
+
+    SUM(Profit) AS Total_Profit
+
+FROM Orders
+
+GROUP BY Year
+
+ORDER BY Year;
+
+
+
+-- Query 3: Category Performance
+
+SELECT
+
+    Category,
+
+    SUM(Sales) AS Total_Sales,
+
+    SUM(Profit) AS Total_Profit,
+
+    SUM(Quantity) AS Total_Quantity
+
+FROM Orders
+
+GROUP BY Category
+
+ORDER BY Total_Sales DESC;
+
+
+
+-- Query 4: Sub-Category Performance
+
+SELECT
+
+    &quot;Sub-Category&quot;,
+
+    SUM(Sales) AS Total_Sales,
+
+    SUM(Profit) AS Total_Profit,
+
+    SUM(Quantity) AS Total_Quantity
+
+FROM Orders
+
+GROUP BY &quot;Sub-Category&quot;
+
+ORDER BY Total_Profit DESC;
+
+
+
+-- Query 5: Top 10 Products
+
+SELECT
+
+    &quot;Product Name&quot;,
+
+    SUM(Sales) AS Total_Sales,
+
+    SUM(Profit) AS Total_Profit
+
+FROM Orders
+
+GROUP BY &quot;Product Name&quot;
+
+ORDER BY Total_Profit DESC
+
+LIMIT 10;
+
+
+
+-- Query 6: Loss-Making Products
+
+SELECT
+
+    &quot;Product Name&quot;,
+
+    SUM(Sales) AS Total_Sales,
+
+    SUM(Profit) AS Total_Profit
+
+FROM Orders
+
+GROUP BY &quot;Product Name&quot;
+
+HAVING SUM(Profit) &lt; 0
+
+ORDER BY Total_Profit ASC;
+
+
+
+-- Query 7: Regional Performance
+
+SELECT
+
+    o.Region,
+
+    p.&quot;Regional Manager&quot;,
+
+    SUM(o.Sales) AS Total_Sales,
+
+    SUM(o.Profit) AS Total_Profit,
+
+    COUNT(DISTINCT o.&quot;Order ID&quot;) AS Total_Orders
+
+FROM Orders o
+
+JOIN People p
+
+    ON o.Region = p.Region
+
+GROUP BY o.Region, p.&quot;Regional Manager&quot;
+
+ORDER BY Total_Profit DESC;
+
+
+
+-- Query 8: Customer Segment Performance
+
+SELECT
+
+    Segment,
+
+    SUM(Sales) AS Total_Sales,
+
+    SUM(Profit) AS Total_Profit,
+
+    COUNT(DISTINCT &quot;Customer ID&quot;) AS Total_Customers,
+
+    COUNT(DISTINCT &quot;Order ID&quot;) AS Total_Orders
+
+FROM Orders
+
+GROUP BY Segment
+
+ORDER BY Total_Profit DESC;
+
+
+
+-- Query 9: Discount Impact
+
+SELECT
+
+    CASE
+
+        WHEN Discount = 0 THEN 'No Discount'
+
+        WHEN Discount &lt;= 0.20 THEN 'Low Discount'
+
+        WHEN Discount &lt;= 0.40 THEN 'Medium Discount'
+
+        ELSE 'High Discount'
+
+    END AS Discount_Level,
+
+    SUM(Sales) AS Total_Sales,
+
+    SUM(Profit) AS Total_Profit,
+
+    AVG(Discount) AS Average_Discount
+
+FROM Orders
+
+GROUP BY Discount_Level
+
+ORDER BY Average_Discount;
+
+
+
+-- Query 10: Return Rate
+
+WITH Order_Status AS (
+
+    SELECT
+
+        o.&quot;Order ID&quot;,
+
+        CASE
+
+            WHEN r.&quot;Order ID&quot; IS NOT NULL THEN 'Returned'
+
+            ELSE 'Not Returned'
+
+        END AS Status
+
+    FROM (
+
+        SELECT DISTINCT &quot;Order ID&quot;
+
+        FROM Orders
+
+    ) o
+
+    LEFT JOIN Returns r
+
+        ON o.&quot;Order ID&quot; = r.&quot;Order ID&quot;
+
+)
+
+SELECT
+
+    Status,
+
+    COUNT(*) AS Order_Count,
+
+    ROUND(
+
+        COUNT(*) * 100.0 /
+
+        (SELECT COUNT(*) FROM Order_Status),
+
+        2
+
+    ) AS Percentage
+
+FROM Order_Status
+
+GROUP BY Status;
+
+
+
+-- Query 11: Regional Profit Ranking
+
+WITH Regional_Profit AS (
+
+    SELECT
+
+        Region,
+
+        SUM(Profit) AS Total_Profit
+
+    FROM Orders
+
+    GROUP BY Region
+
+)
+
+SELECT
+
+    Region,
+
+    Total_Profit,
+
+    RANK() OVER (ORDER BY Total_Profit DESC) AS Profit_Rank
+
+FROM Regional_Profit
+
 ORDER BY Profit_Rank;</sql><current_tab id="0"/></tab_sql></sqlb_project>
